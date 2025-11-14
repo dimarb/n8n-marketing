@@ -270,5 +270,5 @@ WEBHOOK_URL=https://your-n8n-instance.com/webhook/
 ---
 By
 <div align="center">
-  <img src="./dimar-borda.png" alt="dimar-borda" width="80" height="80" />
+  <img src="./dimar-borda.png" alt="dimar-borda" width="300" height="300" />
 </div>
