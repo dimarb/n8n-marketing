@@ -1,0 +1,162 @@
+{
+  "name": "Segmentación HubSpot - Evento Comportamiento",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Webhook - Recibe Evento",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [300, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "evento-comportamiento",
+        "responseMode": "onReceived"
+      }
+    },
+    {
+      "id": "2",
+      "name": "Switch Evento",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [600, 300],
+      "parameters": {
+        "value1": "={{ $json[\"event\"] }}",
+        "rules": [
+          { "operation": "equal", "value": "page_view" },
+          { "operation": "equal", "value": "pricing_view" },
+          { "operation": "equal", "value": "demo_request" },
+          { "operation": "equal", "value": "purchase" }
+        ]
+      }
+    },
+    {
+      "id": "3",
+      "name": "Tag - Page View",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2,
+      "position": [900, 150],
+      "parameters": {
+        "resource": "contact",
+        "operation": "update",
+        "idProperty": "email",
+        "updateFields": {
+          "email": "={{ $json[\"email\"] }}",
+          "additionalFields": {
+            "propertiesUi": {
+              "propertyValues": [
+                {
+                  "name": "segmento",
+                  "value": "interes_general"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "4",
+      "name": "Tag - Pricing View",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2,
+      "position": [900, 300],
+      "parameters": {
+        "resource": "contact",
+        "operation": "update",
+        "idProperty": "email",
+        "updateFields": {
+          "email": "={{ $json[\"email\"] }}",
+          "additionalFields": {
+            "propertiesUi": {
+              "propertyValues": [
+                {
+                  "name": "segmento",
+                  "value": "alta_intencion"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "5",
+      "name": "Tag - Demo Request",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2,
+      "position": [900, 450],
+      "parameters": {
+        "resource": "contact",
+        "operation": "update",
+        "idProperty": "email",
+        "updateFields": {
+          "email": "={{ $json[\"email\"] }}",
+          "additionalFields": {
+            "propertiesUi": {
+              "propertyValues": [
+                {
+                  "name": "segmento",
+                  "value": "lead_caliente"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "6",
+      "name": "Tag - Purchase",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2,
+      "position": [900, 600],
+      "parameters": {
+        "resource": "contact",
+        "operation": "update",
+        "idProperty": "email",
+        "updateFields": {
+          "email": "={{ $json[\"email\"] }}",
+          "additionalFields": {
+            "propertiesUi": {
+              "propertyValues": [
+                {
+                  "name": "segmento",
+                  "value": "cliente"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook - Recibe Evento": {
+      "main": [
+        [
+          {
+            "node": "Switch Evento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Evento": {
+      "main": [
+        [
+          { "node": "Tag - Page View", "type": "main", "index": 0 }
+        ],
+        [
+          { "node": "Tag - Pricing View", "type": "main", "index": 0 }
+        ],
+        [
+          { "node": "Tag - Demo Request", "type": "main", "index": 0 }
+        ],
+        [
+          { "node": "Tag - Purchase", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  }
+}

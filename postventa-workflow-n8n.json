@@ -1,0 +1,204 @@
+{
+  "name": "Postventa Automatizada",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "list"
+        },
+        "options": {}
+      },
+      "id": "google-sheets-trigger",
+      "name": "Google Sheets - Nueva Compra",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "1",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "tu-email@empresa.com",
+        "toEmail": "={{ $json.email }}",
+        "subject": "¡Gracias por tu compra!",
+        "emailType": "html",
+        "message": "<h2>¡Hola {{ $json.nombre }}!</h2>\n<p>Gracias por confiar en nosotros para tu compra.</p>\n<p><strong>Detalles de tu pedido:</strong></p>\n<ul>\n  <li>Número de orden: {{ $json.orden_id }}</li>\n  <li>Producto: {{ $json.producto }}</li>\n  <li>Total: {{ $json.total }}</li>\n</ul>\n<p>Estamos preparando tu pedido y te mantendremos informado.</p>\n<p>Saludos,<br>El equipo de [Tu Empresa]</p>",
+        "options": {}
+      },
+      "id": "email-gracias",
+      "name": "Email - Agradecimiento",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "2",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 3,
+        "unit": "days"
+      },
+      "id": "wait-3-dias",
+      "name": "Wait - 3 Días",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        680,
+        300
+      ],
+      "webhookId": "wait-3-dias-webhook"
+    },
+    {
+      "parameters": {
+        "fromEmail": "tu-email@empresa.com",
+        "toEmail": "={{ $json.email }}",
+        "subject": "¿Cómo fue tu experiencia con nosotros?",
+        "emailType": "html",
+        "message": "<h2>Hola {{ $json.nombre }},</h2>\n<p>Han pasado algunos días desde tu compra y nos encantaría conocer tu opinión.</p>\n<p><strong>En una escala del 0 al 10, ¿qué tan probable es que recomiendes nuestra empresa a un amigo o colega?</strong></p>\n<div style=\"text-align: center; margin: 30px 0;\">\n  <a href=\"https://tu-sitio.com/nps?score=10&id={{ $json.orden_id }}\" style=\"padding: 10px 20px; background: #4CAF50; color: white; text-decoration: none; margin: 5px;\">10</a>\n  <a href=\"https://tu-sitio.com/nps?score=9&id={{ $json.orden_id }}\" style=\"padding: 10px 20px; background: #8BC34A; color: white; text-decoration: none; margin: 5px;\">9</a>\n  <a href=\"https://tu-sitio.com/nps?score=8&id={{ $json.orden_id }}\" style=\"padding: 10px 20px; background: #CDDC39; color: white; text-decoration: none; margin: 5px;\">8</a>\n  <a href=\"https://tu-sitio.com/nps?score=7&id={{ $json.orden_id }}\" style=\"padding: 10px 20px; background: #FFEB3B; color: #333; text-decoration: none; margin: 5px;\">7</a>\n  <a href=\"https://tu-sitio.com/nps?score=6&id={{ $json.orden_id }}\" style=\"padding: 10px 20px; background: #FFC107; color: white; text-decoration: none; margin: 5px;\">6</a>\n  <a href=\"https://tu-sitio.com/nps?score=5&id={{ $json.orden_id }}\" style=\"padding: 10px 20px; background: #FF9800; color: white; text-decoration: none; margin: 5px;\">5</a>\n  <a href=\"https://tu-sitio.com/nps?score=4&id={{ $json.orden_id }}\" style=\"padding: 10px 20px; background: #FF5722; color: white; text-decoration: none; margin: 5px;\">4</a>\n  <a href=\"https://tu-sitio.com/nps?score=3&id={{ $json.orden_id }}\" style=\"padding: 10px 20px; background: #F44336; color: white; text-decoration: none; margin: 5px;\">3</a>\n  <a href=\"https://tu-sitio.com/nps?score=2&id={{ $json.orden_id }}\" style=\"padding: 10px 20px; background: #E91E63; color: white; text-decoration: none; margin: 5px;\">2</a>\n  <a href=\"https://tu-sitio.com/nps?score=1&id={{ $json.orden_id }}\" style=\"padding: 10px 20px; background: #9C27B0; color: white; text-decoration: none; margin: 5px;\">1</a>\n  <a href=\"https://tu-sitio.com/nps?score=0&id={{ $json.orden_id }}\" style=\"padding: 10px 20px; background: #673AB7; color: white; text-decoration: none; margin: 5px;\">0</a>\n</div>\n<p>Tu opinión es muy importante para nosotros.</p>\n<p>Gracias,<br>El equipo de [Tu Empresa]</p>",
+        "options": {}
+      },
+      "id": "email-nps",
+      "name": "Email - Encuesta NPS",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        900,
+        300
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "2",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 7,
+        "unit": "days"
+      },
+      "id": "wait-7-dias",
+      "name": "Wait - 7 Días",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        300
+      ],
+      "webhookId": "wait-7-dias-webhook"
+    },
+    {
+      "parameters": {
+        "fromEmail": "tu-email@empresa.com",
+        "toEmail": "={{ $json.email }}",
+        "subject": "¡Productos que te pueden interesar!",
+        "emailType": "html",
+        "message": "<h2>Hola {{ $json.nombre }},</h2>\n<p>Basándonos en tu compra reciente de <strong>{{ $json.producto }}</strong>, pensamos que estos productos podrían interesarte:</p>\n\n<div style=\"margin: 30px 0;\">\n  <div style=\"border: 1px solid #ddd; padding: 20px; margin: 20px 0; border-radius: 8px;\">\n    <h3>Producto Complementario 1</h3>\n    <p>Descripción del producto que complementa su compra anterior.</p>\n    <p><strong>Precio especial: $XX.XX</strong></p>\n    <a href=\"https://tu-sitio.com/productos/complemento-1?ref=email\" style=\"padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 5px;\">Ver producto</a>\n  </div>\n  \n  <div style=\"border: 1px solid #ddd; padding: 20px; margin: 20px 0; border-radius: 8px;\">\n    <h3>Upgrade Premium</h3>\n    <p>Mejora tu experiencia con nuestra versión premium.</p>\n    <p><strong>Oferta exclusiva: 20% de descuento</strong></p>\n    <a href=\"https://tu-sitio.com/productos/premium?ref=email\" style=\"padding: 10px 20px; background: #28a745; color: white; text-decoration: none; border-radius: 5px;\">Aprovechar oferta</a>\n  </div>\n  \n  <div style=\"border: 1px solid #ddd; padding: 20px; margin: 20px 0; border-radius: 8px;\">\n    <h3>Pack Ahorro</h3>\n    <p>Lleva 3 productos y ahorra 30%.</p>\n    <p><strong>Antes: $XXX - Ahora: $XXX</strong></p>\n    <a href=\"https://tu-sitio.com/productos/pack?ref=email\" style=\"padding: 10px 20px; background: #ffc107; color: #333; text-decoration: none; border-radius: 5px;\">Ver pack</a>\n  </div>\n</div>\n\n<p>Esta oferta es exclusiva para ti y válida por 48 horas.</p>\n<p>¡Gracias por ser parte de nuestra comunidad!</p>\n<p>Saludos,<br>El equipo de [Tu Empresa]</p>",
+        "options": {}
+      },
+      "id": "email-crosssell",
+      "name": "Email - Cross-sell/Upsell",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        300
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "2",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Google Sheets - Nueva Compra": {
+      "main": [
+        [
+          {
+            "node": "Email - Agradecimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email - Agradecimiento": {
+      "main": [
+        [
+          {
+            "node": "Wait - 3 Días",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait - 3 Días": {
+      "main": [
+        [
+          {
+            "node": "Email - Encuesta NPS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email - Encuesta NPS": {
+      "main": [
+        [
+          {
+            "node": "Wait - 7 Días",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait - 7 Días": {
+      "main": [
+        [
+          {
+            "node": "Email - Cross-sell/Upsell",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2025-11-14T00:00:00.000Z",
+  "versionId": "1"
+}
